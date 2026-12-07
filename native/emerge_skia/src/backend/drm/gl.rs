@@ -2268,8 +2268,17 @@ fn create_frame_surface(
     })
     .ok_or_else(|| "could not create Skia GL interface".to_string())?;
 
-    let gr_context = skia_safe::gpu::direct_contexts::make_gl(interface, None)
+    let mut gr_context = skia_safe::gpu::direct_contexts::make_gl(interface, None)
         .ok_or_else(|| "make_gl failed: could not create Skia direct context".to_string())?;
+
+    // Skia keeps up to 256 MiB of GPU resources by default. On a small CMA pool, such as 128 MiB on a
+    // Raspberry Pi Zero 2 W, that leaves no buffers for other clients like WebKit.
+    if let Some(limit) = std::env::var("EMERGE_SKIA_RESOURCE_CACHE_BYTES")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+    {
+        gr_context.set_resource_cache_limit(limit);
+    }
 
     let fb_info = {
         let mut fboid: i32 = 0;

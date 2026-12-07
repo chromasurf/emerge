@@ -25,6 +25,15 @@ defmodule Emerge.Config.RendererCache do
 
   These settings apply to each renderer separately and require a new viewport
   to change. They do not set a total application memory limit.
+
+  ## Skia's GPU resource cache
+
+  With DRM and OpenGL, the environment variable `EMERGE_SKIA_RESOURCE_CACHE_BYTES`
+  limits the GPU resources Skia keeps, such as textures; Skia's default is
+  256 MiB. On a device whose GPU memory comes from a small CMA pool, a lower limit
+  leaves buffers for other clients. The variable must be in the OS process
+  environment when the viewport starts, for example set by erlinit:
+  `System.put_env/2` changes only the BEAM's own copy, which native code does not read.
   """
   defstruct enabled: :auto,
             max_new_payloads_per_frame: 64,
